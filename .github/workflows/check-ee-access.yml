@@ -40,3 +40,16 @@ jobs:
           exit $FAILED
         env:
           GH_TOKEN: ${{ secrets.PAT }}
+
+      - name: Check merge-upstream on 7.3.x-private
+        if: always()
+        run: |
+          # Syncs one frozen branch of our EE fork. Print only the result type or the HTTP status.
+          if RESULT=$(gh api -X POST repos/liferay-database-infra/liferay-portal-ee/merge-upstream -f branch=7.3.x-private --jq .merge_type 2> error.txt); then
+            echo "OK    merge-upstream ($RESULT)"
+          else
+            echo "FAIL  merge-upstream $(grep -oE 'HTTP [0-9]+' error.txt | tail -1)"
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.PAT }}
